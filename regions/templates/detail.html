@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Block Dashboard | India Explorer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #059669; /* Emerald-600 */
+            --bg: #fdfdfd;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); }
+
+        nav { background: white; padding: 1rem 5%; border-bottom: 1px solid var(--border); }
+        .breadcrumb { font-size: 13px; color: #64748b; }
+        .breadcrumb a { color: var(--primary); text-decoration: none; font-weight: 600; }
+
+        .container { max-width: 1100px; margin: 2rem auto; padding: 0 20px; }
+
+        /* Block Header */
+        .block-header { margin-bottom: 2rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 1rem; }
+        .block-header h1 { font-size: 2.25rem; font-weight: 800; color: #064e3b; }
+        .parent-info { color: #059669; font-weight: 600; text-transform: uppercase; font-size: 12px; letter-spacing: 1px; }
+
+        /* Infrastructure Grid */
+        .infra-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 3rem; }
+        .infra-card { background: white; padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border); display: flex; align-items: center; gap: 1rem; }
+        .icon-box { background: #ecfdf5; color: #059669; padding: 12px; border-radius: 8px; font-weight: 800; }
+        
+        /* Village Table */
+        .data-table-container { background: white; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .table-header { padding: 1.5rem; background: #f8fafc; border-bottom: 1px solid var(--border); }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { padding: 1rem 1.5rem; background: #f8fafc; font-size: 12px; text-transform: uppercase; color: #64748b; }
+        td { padding: 1rem 1.5rem; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+        tr:hover { background: #f9fafb; }
+
+        .tag { padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; background: #dcfce7; color: #166534; }
+
+        @media (max-width: 768px) {
+            .infra-grid { grid-template-columns: 1fr; }
+            th:nth-child(3), td:nth-child(3) { display: none; } /* Hide code on mobile */
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="breadcrumb">
+        <a href="/">Home</a> > <a href="/state/jharkhand">Jharkhand</a> > <a href="/district/ranchi">Ranchi</a> > <span>Ormanjhi Block</span>
+    </div>
+</nav>
+
+<div class="container">
+    <header class="block-header">
+        <span class="parent-info">District: Ranchi • State: Jharkhand</span>
+        <h1>Ormanjhi Block</h1>
+    </header>
+
+    <div class="infra-grid">
+        <div class="infra-card">
+            <div class="icon-box">GP</div>
+            <div>
+                <span style="font-size: 20px; font-weight: 800; display: block;">18</span>
+                <span style="font-size: 12px; color: #64748b;">Gram Panchayats</span>
+            </div>
+        </div>
+        <div class="infra-card">
+            <div class="icon-box">SC</div>
+            <div>
+                <span style="font-size: 20px; font-weight: 800; display: block;">42</span>
+                <span style="font-size: 12px; color: #64748b;">Primary Schools</span>
+            </div>
+        </div>
+        <div class="infra-card">
+            <div class="icon-box">HC</div>
+            <div>
+                <span style="font-size: 20px; font-weight: 800; display: block;">06</span>
+                <span style="font-size: 12px; color: #64748b;">Health Centers</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="data-table-container">
+        <div class="table-header">
+            <h3 style="font-size: 18px;">Village Directory</h3>
+            <p style="font-size: 13px; color: #64748b;">List of revenue villages under Ormanjhi administration.</p>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Village Name</th>
+                    <th>Panchayat</th>
+                    <th>Village Code</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="villageBody">
+                </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const blockData = {
+        villages: [
+            { name: "Chutupalu", gp: "Chutupalu", code: "373821", status: "Electrified" },
+            { name: "Daru", gp: "Daru-Panchayat", code: "373822", status: "Electrified" },
+            { name: "Gagi", gp: "Gagi", code: "373825", status: "In Progress" },
+            { name: "Irba", gp: "Irba", code: "373829", status: "Electrified" },
+            { name: "Palandu", gp: "Palandu", code: "373830", status: "Electrified" }
+        ]
+    };
+
+    document.getElementById('villageBody').innerHTML = blockData.villages.map(v => `
+        <tr>
+            <td style="font-weight: 600;">${v.name}</td>
+            <td>${v.gp}</td>
+            <td style="font-family: monospace; color: #64748b;">${v.code}</td>
+            <td><span class="tag">${v.status}</span></td>
+        </tr>
+    `).join('');
+</script>
+
+</body>
+</html>

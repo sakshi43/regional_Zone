@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>India Explorer | Discover Regional Zones</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --north-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #06b6d4 100%);
+            --south-gradient: linear-gradient(135deg, #059669 0%, #10b981 50%, #ec4899 100%);
+            --east-gradient: linear-gradient(135deg, #f59e0b 0%, #ef4444 50%, #84cc16 100%);
+            --west-gradient: linear-gradient(135deg, #8b5cf6 0%, #ec4899 50%, #f97316 100%);
+            --central-gradient: linear-gradient(135deg, #dc2626 0%, #ea580c 50%, #7c2d12 100%);
+            --northeast-gradient: linear-gradient(135deg, #06b6d4 0%, #0891b2 50%, #0ea5e9 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* MAP BACKGROUND */
+        .india-map-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.15;
+            z-index: 0;
+            background-image: 
+                radial-gradient(circle at 25% 20%, rgba(79, 70, 229, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 75% 35%, rgba(5, 150, 105, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 85% 75%, rgba(245, 158, 11, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 15% 65%, rgba(139, 92, 246, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 45% 50%, rgba(220, 38, 38, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 90% 25%, rgba(6, 182, 212, 0.3) 0%, transparent 50%);
+            animation: mapPulse 20s ease-in-out infinite;
+        }
+
+        @keyframes mapPulse {
+            0%, 100% { opacity: 0.15; transform: scale(1); }
+            50% { opacity: 0.25; transform: scale(1.05); }
+        }
+
+        header {
+            text-align: center;
+            padding: 100px 20px 80px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: clamp(36px, 5vw, 64px);
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -2px;
+            margin-bottom: 20px;
+            text-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            animation: glowTitle 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes glowTitle {
+            from { filter: drop-shadow(0 0 20px rgba(255,255,255,0.3)); }
+            to { filter: drop-shadow(0 0 30px rgba(255,255,255,0.6)); }
+        }
+
+        .header-subtitle {
+            color: #cbd5e1;
+            font-size: clamp(16px, 2.5vw, 20px);
+            font-weight: 500;
+            max-width: 600px;
+            margin: 0 auto;
+            animation: fadeInUp 1s ease 0.3s both;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px 100px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .zone-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 40px;
+            animation: fadeInGrid 1.2s ease both;
+        }
+
+        @keyframes fadeInGrid {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .zone-card {
+            position: relative;
+            height: 420px;
+            border-radius: 28px;
+            overflow: hidden;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(20px);
+        }
+
+        .zone-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-size: cover;
+            background-position: center;
+            filter: brightness(0.6) contrast(1.2);
+            z-index: 1;
+            transition: all 0.6s ease;
+        }
+
+        .zone-card-content {
+            position: relative;
+            z-index: 3;
+            padding: 40px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* CLIMATIC GRADIENT BACKGROUNDS MATCHING YOUR MAP */
+        .north::before {
+            background-image: var(--north-gradient), 
+                radial-gradient(circle at 20% 30%, rgba(255,255,255,0.2) 0%, transparent 50%);
+            animation: northShimmer 8s ease-in-out infinite;
+        }
+
+        .south::before {
+            background-image: var(--south-gradient),
+                radial-gradient(circle at 70% 80%, rgba(255,255,255,0.15) 0%, transparent 50%);
+            animation: southShimmer 10s ease-in-out infinite;
+        }
+
+        .east::before {
+            background-image: var(--east-gradient),
+                radial-gradient(circle at 85% 60%, rgba(255,255,255,0.2) 0%, transparent 50%);
+            animation: eastShimmer 7s ease-in-out infinite;
+        }
+
+        .west::before {
+            background-image: var(--west-gradient),
+                radial-gradient(circle at 25% 70%, rgba(255,255,255,0.15) 0%, transparent 50%);
+            animation: westShimmer 9s ease-in-out infinite;
+        }
+
+        .central::before {
+            background-image: var(--central-gradient),
+                radial-gradient(circle at 50% 50%, rgba(255,255,255,0.1) 0%, transparent 50%);
+            animation: centralShimmer 6s ease-in-out infinite;
+        }
+
+        .northeast::before {
+            background-image: var(--northeast-gradient),
+                radial-gradient(circle at 95% 25%, rgba(255,255,255,0.2) 0%, transparent 50%);
+            animation: northeastShimmer 12s ease-in-out infinite;
+        }
+
+        @keyframes northShimmer { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+        @keyframes southShimmer { 0%,100%{background-position:0% 0%} 50%{background-position:100% 100%} }
+        @keyframes eastShimmer { 0%,100%{background-position:50% 0%} 50%{background-position:50% 100%} }
+        @keyframes westShimmer { 0%,100%{background-position:100% 50%} 50%{background-position:0% 50%} }
+        @keyframes centralShimmer { 0%,100%{background-position:50% 100%} 50%{background-position:50% 0%} }
+        @keyframes northeastShimmer { 0%,100%{background-position:0% 100%} 50%{background-position:100% 0%} }
+
+        .zone-card:hover {
+            transform: translateY(-20px) scale(1.05);
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.4);
+        }
+
+        .zone-card:hover::before {
+            filter: brightness(0.8) contrast(1.3);
+            transform: scale(1.1);
+        }
+
+        /* Zone Icons & Badges */
+        .zone-icon {
+            font-size: 56px;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 8px 16px rgba(0,0,0,0.4));
+            animation: iconFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes iconFloat {
+            0%,100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(5deg); }
+        }
+
+        .zone-badge {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            padding: 12px 24px;
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            border: 1px solid rgba(255,255,255,0.3);
+            animation: badgePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes badgePulse {
+            0%,100% { box-shadow: 0 0 20px rgba(255,255,255,0.2); }
+            50% { box-shadow: 0 0 30px rgba(255,255,255,0.4); }
+        }
+
+        .zone-name {
+            font-family: 'Poppins', sans-serif;
+            font-size: clamp(28px, 4vw, 38px);
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+            line-height: 1.2;
+        }
+
+        .zone-desc {
+            font-size: 16px;
+            line-height: 1.6;
+            opacity: 0.95;
+            margin-bottom: 32px;
+            font-weight: 500;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: rgba(255,255,255,0.8);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* LOADING & RESPONSIVE */
+        .loading {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 80px 20px;
+            color: #94a3b8;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .zone-grid { grid-template-columns: 1fr; gap: 30px; }
+            .zone-card { height: 380px; }
+            .stats-grid { gap: 20px; }
+            .zone-card-content { padding: 30px; }
+        }
+
+        .error-message {
+            grid-column: 1 / -1;
+            background: rgba(239, 68, 68, 0.9);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            font-weight: 700;
+            box-shadow: 0 20px 40px rgba(239, 68, 68, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="india-map-bg"></div>
+    
+    <header>
+        <div style="font-size: 64px; margin-bottom: 24px; animation: bounce 2s infinite;">🇮🇳</div>
+        <h1 class="header-title">India's Regional Zones</h1>
+        <p class="header-subtitle">Explore climatic diversity through 6 vibrant zones with authentic geographical gradients</p>
+    </header>
+
+    <div class="container">
+        <div id="zoneContainer" class="zone-grid">
+            <div class="loading">Loading climatic zones<span style="animation: pulse 1.5s infinite;">...</span></div>
+        </div>
+    </div>
+
+    <script>
+        const zoneConfig = {
+            'Northern Zone': { icon: '🏔️', class: 'north', desc: 'Himalayan peaks, arid deserts & fertile plains' },
+            'Southern Zone': { icon: '🏝️', class: 'south', desc: 'Tropical coasts, Western Ghats & Deccan plateau' },
+            'Eastern Zone': { icon: '🌿', class: 'east', desc: 'Gangetic delta, red soils & mangrove forests' },
+            'Western Zone': { icon: '🏜️', class: 'west', desc: 'Thar desert, Konkan coast & volcanic soils' },
+            'Central Zone': { icon: '🐅', class: 'central', desc: 'Tribal heartland, basaltic plateau & tiger reserves' },
+            'North East Zone': { icon: '🌸', class: 'northeast', desc: 'Seven sisters, subtropical hills & biodiversity hotspot' }
+        };
+
+        async function loadZones() {
+            try {
+                const response = await fetch('/zone/overview/');
+                if (!response.ok) throw new Error('Network error');
+
+                const data = await response.json();
+                const zones = data.result;
+                const container = document.getElementById('zoneContainer');
+
+                container.innerHTML = zones.map(z => {
+                    const config = zoneConfig[z.zone_name] || zoneConfig['Northern Zone'];
+                    return `
+                        <a href="/${encodeURIComponent(z.zone_name)}/" class="zone-card ${config.class}" aria-label="Explore ${z.zone_name}">
+                            <div class="zone-badge">${z.stats.states_count} STATES</div>
+                            <div class="zone-card-content">
+                                <div>
+                                    <div class="zone-icon">${config.icon}</div>
+                                    <div class="zone-name">${z.zone_name}</div>
+                                    <p class="zone-desc">${z.desc || config.desc}</p>
+                                </div>
+                                <div class="stats-grid">
+                                    <div class="stat-item">
+                                        <div class="stat-label">States</div>
+                                        <div class="stat-value">${z.stats.states_count}</div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-label">Population</div>
+                                        <div class="stat-value">${z.stats.population}</div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-label">GDP (B$)</div>
+                                        <div class="stat-value">${z.stats.gdp_usd_billion}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    `;
+                }).join('');
+
+            } catch (err) {
+                console.error('Failed to load:', err);
+                document.getElementById('zoneContainer').innerHTML = 
+                    '<div class="error-message">⚠️ Failed to load zones. Please refresh the page.</div>';
+            }
+        }
+
+        loadZones();
+    </script>
+</body>
+</html>

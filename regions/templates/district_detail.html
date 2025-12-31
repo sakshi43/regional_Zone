@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>District Dashboard | India Explorer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0891b2; /* Cyan-600 */
+            --bg: #f8fafc;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); }
+
+        /* Navigation */
+        nav { background: white; padding: 1rem 5%; border-bottom: 1px solid var(--border); }
+        .breadcrumb { font-size: 13px; color: #64748b; }
+        .breadcrumb a { color: var(--primary); text-decoration: none; font-weight: 600; }
+
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 20px; }
+
+        /* District Header */
+        .district-hero { 
+            background: white; border: 1px solid var(--border); border-radius: 16px; 
+            padding: 3rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center;
+        }
+        .district-hero h1 { font-size: 2.5rem; font-weight: 800; color: #0f172a; }
+        .district-hero p { color: #64748b; font-size: 1.1rem; }
+
+        /* Demographic Stats Grid */
+        .stats-grid { 
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-bottom: 2rem; 
+        }
+        .stat-card { 
+            background: white; padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border); 
+            text-align: center; border-bottom: 4px solid var(--primary);
+        }
+        .stat-val { font-size: 1.5rem; font-weight: 800; display: block; margin-top: 5px; }
+        .stat-lbl { font-size: 12px; color: #94a3b8; font-weight: 700; text-transform: uppercase; }
+
+        /* Main Content Layout */
+        .main-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; }
+
+        /* Content Blocks */
+        .card { background: white; border: 1px solid var(--border); border-radius: 16px; padding: 2rem; margin-bottom: 2rem; }
+        .card h2 { font-size: 1.25rem; margin-bottom: 1.5rem; color: #0f172a; border-left: 4px solid var(--primary); padding-left: 1rem; }
+
+        /* Administration List */
+        .admin-list { list-style: none; }
+        .admin-item { 
+            display: flex; justify-content: space-between; padding: 0.75rem 0; 
+            border-bottom: 1px solid #f1f5f9; font-size: 14px; 
+        }
+
+        /* Tourism / Points of Interest Cards */
+        .poi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .poi-card { background: #f8fafc; padding: 1rem; border-radius: 8px; border: 1px solid #e2e8f0; }
+        .poi-card h4 { font-size: 14px; margin-bottom: 5px; color: var(--primary); }
+        .poi-card p { font-size: 13px; color: #64748b; }
+
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .main-layout { grid-template-columns: 1fr; }
+            .district-hero { flex-direction: column; text-align: center; padding: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="breadcrumb">
+        <a href="/">Home</a> &nbsp;/&nbsp; <a href="/zone/eastern">Eastern Zone</a> &nbsp;/&nbsp; <a href="/state/jharkhand">Jharkhand</a> &nbsp;/&nbsp; <span id="dist-name">Ranchi</span>
+    </div>
+</nav>
+
+<div class="container">
+    <header class="district-hero">
+        <div>
+            <h1 id="header-name">Ranchi</h1>
+            <p id="header-subtitle">Administrative Capital of Jharkhand</p>
+        </div>
+        <div style="text-align: right;">
+            <div class="stat-lbl">District Code</div>
+            <div style="font-weight: 700; font-size: 18px;">RAN-01</div>
+        </div>
+    </header>
+
+    <section class="stats-grid" id="statsContainer">
+        </section>
+
+    <div class="main-layout">
+        <div class="content-col">
+            <div class="card">
+                <h2>Administrative Subdivisions</h2>
+                <p style="margin-bottom: 1rem; color: #64748b;">The district is divided into the following major blocks/tehsils for administrative ease:</p>
+                <div class="admin-list" id="adminContainer">
+                    </div>
+            </div>
+
+            <div class="card">
+                <h2>Economic Overview</h2>
+                <p>Ranchi is a major industrial hub, hosting the Headquarters of Heavy Engineering Corporation (HEC). The economy is a mix of agriculture (vegetable exports) and industrial manufacturing. It is also an emerging IT destination in Eastern India.</p>
+            </div>
+        </div>
+
+        <div class="sidebar-col">
+            <div class="card" style="padding: 1.5rem;">
+                <h2>Major Attractions</h2>
+                <div class="poi-grid" id="poiContainer">
+                    </div>
+            </div>
+
+            <div class="card" style="background: var(--primary); color: white; border: none;">
+                <h2 style="color: white; border-color: white;">Official Links</h2>
+                <ul class="admin-list">
+                    <li class="admin-item" style="border-color: rgba(255,255,255,0.2);"><a href="#" style="color: white; text-decoration: none;">District Portal (GOV)</a></li>
+                    <li class="admin-item" style="border-color: rgba(255,255,255,0.2);"><a href="#" style="color: white; text-decoration: none;">Police Department</a></li>
+                    <li class="admin-item" style="border-color: rgba(255,255,255,0.2);"><a href="#" style="color: white; text-decoration: none;">Land Records</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Data Structure for District Detail
+    const districtData = {
+        name: "Ranchi",
+        stats: [
+            { label: "Population", val: "2,914,253" },
+            { label: "Literacy", val: "76.06%" },
+            { label: "Area", val: "5,097 km²" },
+            { label: "Villages", val: "1,311" }
+        ],
+        subdivisions: [
+            { name: "Ranchi Sadar", hq: "Ranchi" },
+            { name: "Bundu", hq: "Bundu" },
+            { name: "Ormanjhi", hq: "Ormanjhi" },
+            { name: "Kanke", hq: "Kanke" }
+        ],
+        attractions: [
+            { name: "Hundru Falls", type: "Waterfall" },
+            { name: "Pahari Mandir", type: "Religious" },
+            { name: "Rock Garden", type: "Nature" },
+            { name: "Jagannath Temple", type: "Heritage" }
+        ]
+    };
+
+    // Populate Stats
+    document.getElementById('statsContainer').innerHTML = districtData.stats.map(s => `
+        <div class="stat-card">
+            <span class="stat-lbl">${s.label}</span>
+            <span class="stat-val">${s.val}</span>
+        </div>
+    `).join('');
+
+    // Populate Admin
+    document.getElementById('adminContainer').innerHTML = districtData.subdivisions.map(a => `
+        <div class="admin-item">
+            <span>${a.name}</span>
+            <b style="color: #64748b;">HQ: ${a.hq}</b>
+        </div>
+    `).join('');
+
+    // Populate Attractions
+    document.getElementById('poiContainer').innerHTML = districtData.attractions.map(p => `
+        <div class="poi-card">
+            <h4>${p.name}</h4>
+            <p>${p.type}</p>
+        </div>
+    `).join('');
+</script>
+
+</body>
+</html>

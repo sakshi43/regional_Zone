@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zone Dashboard | India Explorer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --primary-light: #60a5fa;
+            --accent: #f59e0b;
+            --accent-pink: #ec4899;
+            --accent-purple: #8b5cf6;
+            --accent-green: #10b981;
+            --bg: #f8fafc;
+            --bg-dark: #0f172a;
+            --border: #e2e8f0;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --card-bg: #ffffff;
+        }
+        
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+        }
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: linear-gradient(135deg, #f8fafc 0%, #e0e7ff 100%);
+            color: var(--text-dark); 
+            scroll-behavior: smooth;
+            line-height: 1.6;
+        }
+        
+        /* Animated Background Pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 10% 20%, rgba(147, 197, 253, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 90% 80%, rgba(196, 181, 253, 0.15) 0%, transparent 50%);
+            z-index: -1;
+            pointer-events: none;
+        }
+        
+        /* Navigation Bar */
+        nav { 
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1.2rem 2rem; 
+            border-bottom: 2px solid var(--border);
+            position: sticky; 
+            top: 0; 
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+        
+        .breadcrumb { 
+            font-size: 15px; 
+            color: var(--text-muted);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .breadcrumb a { 
+            color: var(--primary); 
+            text-decoration: none; 
+            font-weight: 700;
+            transition: all 0.3s ease;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+        
+        .breadcrumb a:hover {
+            background: rgba(59, 130, 246, 0.1);
+            transform: translateX(-2px);
+        }
+        
+        .breadcrumb-separator {
+            color: var(--border);
+            font-weight: bold;
+        }
+        
+        /* Dashboard Layout */
+        .dashboard-container { 
+            display: grid; 
+            grid-template-columns: 280px 1fr; 
+            max-width: 1400px; 
+            margin: 2rem auto; 
+            gap: 2.5rem;
+            padding: 0 2rem;
+        }
+        
+        /* Sidebar */
+        aside { 
+            position: sticky; 
+            top: 100px;
+            height: fit-content;
+        }
+        
+        .nav-card { 
+            background: white;
+            border-radius: 16px; 
+            padding: 1.8rem; 
+            border: 2px solid var(--border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+        }
+        
+        .nav-card:hover {
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .nav-card h4 { 
+            font-size: 12px; 
+            text-transform: uppercase; 
+            color: var(--text-muted); 
+            margin-bottom: 1.2rem; 
+            letter-spacing: 1.5px;
+            font-weight: 800;
+        }
+        
+        .nav-link { 
+            display: flex;
+            align-items: center;
+            padding: 0.7rem 0.8rem; 
+            color: var(--text-dark); 
+            text-decoration: none; 
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
+            margin-bottom: 4px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-link::before {
+            content: '→';
+            margin-right: 8px;
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+            color: var(--primary);
+            padding-left: 1rem;
+        }
+        
+        .nav-link:hover::before {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        /* Content Area */
+        .content-area { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 2.5rem;
+            animation: fadeInUp 0.8s ease;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Hero Banner */
+        .hero-banner { 
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #8b5cf6 100%);
+            color: white; 
+            padding: 3.5rem 3rem; 
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(59, 130, 246, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        
+        .hero-banner::after {
+            content: '🇮🇳';
+            position: absolute;
+            bottom: -20px;
+            right: 30px;
+            font-size: 120px;
+            opacity: 0.1;
+        }
+        
+        .hero-banner h1 { 
+            font-family: 'Poppins', sans-serif;
+            font-size: 48px; 
+            margin-bottom: 12px;
+            font-weight: 800;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .hero-banner p { 
+            font-size: 18px; 
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+            font-weight: 500;
+        }
+        
+        /* Section Cards */
+        .section-card { 
+            background: white;
+            padding: 2.5rem; 
+            border-radius: 16px; 
+            border: 2px solid var(--border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .section-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--primary) 0%, var(--accent-purple) 100%);
+            transform: scaleY(0);
+            transform-origin: top;
+            transition: transform 0.4s ease;
+        }
+        
+        .section-card:hover::before {
+            transform: scaleY(1);
+        }
+        
+        .section-card:hover { 
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+            transform: translateY(-4px);
+            border-color: var(--primary-light);
+        }
+        
+        .section-card h2 { 
+            font-family: 'Poppins', sans-serif;
+            font-size: 28px; 
+            margin-bottom: 1.5rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .section-card h2::before {
+            content: '';
+            width: 6px;
+            height: 36px;
+            background: linear-gradient(180deg, var(--primary) 0%, var(--accent-purple) 100%);
+            border-radius: 3px;
+        }
+        
+        .section-card p { 
+            line-height: 1.8; 
+            color: #475569;
+            font-size: 15px;
+            font-weight: 500;
+        }
+        
+        /* State Grid with Images */
+        .state-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); 
+            gap: 1.2rem; 
+            margin-top: 1.5rem;
+        }
+        
+        .state-btn { 
+            background: linear-gradient(135deg, #f8fafc 0%, #e0e7ff 100%);
+            padding: 1.2rem 1rem; 
+            border-radius: 12px; 
+            text-align: center; 
+            text-decoration: none; 
+            color: var(--text-dark); 
+            font-weight: 700;
+            font-size: 14px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid var(--border);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .state-btn::before {
+            content: '📍';
+            display: block;
+            font-size: 28px;
+            margin-bottom: 8px;
+            transition: transform 0.4s ease;
+        }
+        
+        .state-btn:hover::before {
+            transform: scale(1.2) rotate(10deg);
+        }
+        
+        .state-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .state-btn:hover { 
+            background: white;
+            border-color: var(--primary); 
+            color: var(--primary); 
+            transform: translateY(-6px) scale(1.03);
+            box-shadow: 0 15px 35px rgba(59, 130, 246, 0.2);
+        }
+        
+        .state-btn:hover::after {
+            opacity: 1;
+        }
+        
+        /* Badges */
+        .badge { 
+            display: inline-block; 
+            padding: 0.5rem 1rem; 
+            margin: 0.3rem; 
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent-purple) 100%);
+            color: white; 
+            border-radius: 20px; 
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .badge:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+        
+        .badge-green {
+            background: linear-gradient(135deg, var(--accent-green) 0%, #059669 100%);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        .badge-orange {
+            background: linear-gradient(135deg, var(--accent) 0%, #ef4444 100%);
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+        }
+        
+        .badge-pink {
+            background: linear-gradient(135deg, var(--accent-pink) 0%, var(--accent-purple) 100%);
+            box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
+        }
+        
+        /* Info Sections with Icons */
+        .info-section {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin: 1rem 0;
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s ease;
+        }
+        
+        .info-section:hover {
+            background: white;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            transform: translateX(4px);
+        }
+        
+        .info-section strong {
+            color: var(--primary);
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .info-section strong::before {
+            content: '●';
+            font-size: 8px;
+        }
+        
+        /* Image Placeholders */
+        .section-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            margin: 1.5rem 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .section-image::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: shimmer 3s ease infinite;
+        }
+        
+        @keyframes shimmer {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(20%, 20%); }
+        }
+        
+        /* Grid Layouts for Lists */
+        .grid-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .grid-item {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: 1rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        
+        .grid-item:hover {
+            background: white;
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        .grid-item::before {
+            content: '✓';
+            color: var(--accent-green);
+            margin-right: 8px;
+            font-weight: bold;
+        }
+        
+        /* Loading State */
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+        
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+        
+        /* Responsive Design */
+        @media(max-width: 1024px) { 
+            .dashboard-container { 
+                grid-template-columns: 1fr;
+                padding: 0 1rem;
+            } 
+            
+            aside { 
+                position: relative;
+                top: 0;
+            }
+            
+            .nav-card {
+                margin-bottom: 2rem;
+            }
+        }
+        
+        @media(max-width: 768px) {
+            nav {
+                padding: 1rem 1.5rem;
+            }
+            
+            .hero-banner {
+                padding: 2.5rem 2rem;
+            }
+            
+            .hero-banner h1 {
+                font-size: 32px;
+            }
+            
+            .hero-banner p {
+                font-size: 16px;
+            }
+            
+            .section-card {
+                padding: 2rem 1.5rem;
+            }
+            
+            .section-card h2 {
+                font-size: 24px;
+            }
+            
+            .state-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+                gap: 1rem;
+            }
+            
+            .dashboard-container {
+                margin: 1rem auto;
+                gap: 2rem;
+            }
+        }
+        
+        /* Accessibility */
+        .section-card:focus-within {
+            outline: 3px solid var(--primary);
+            outline-offset: 4px;
+        }
+        
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="breadcrumb">
+        <a href="index.html">🏠 India</a> 
+        <span class="breadcrumb-separator">/</span> 
+        <span id="breadcrumb-zone">Loading...</span>
+    </div>
+</nav>
+
+<div class="dashboard-container">
+    <aside>
+        <div class="nav-card">
+            <h4>Quick Navigate</h4>
+            <a href="#overview" class="nav-link">Zone Overview</a>
+            <a href="#states" class="nav-link">Member States</a>
+            <a href="#geography" class="nav-link">Geography</a>
+            <a href="#economy" class="nav-link">Economy & GDP</a>
+            <a href="#tourism" class="nav-link">Tourism</a>
+            <a href="#culture" class="nav-link">Culture</a>
+            <a href="#politics" class="nav-link">Politics</a>
+            <a href="#education" class="nav-link">Education</a>
+        </div>
+    </aside>
+
+    <main class="content-area">
+
+        <!-- HERO -->
+        <section class="hero-banner" id="overview">
+            <h1 id="zone-title">Loading...</h1>
+            <p id="zone-tagline"></p>
+
+            <!-- Inline stats (NO charts, NO empty space) -->
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <span>States</span>
+                    <strong id="hero-states">—</strong>
+                </div>
+                <div class="hero-stat">
+                    <span>Population</span>
+                    <strong id="hero-pop">—</strong>
+                </div>
+                <div class="hero-stat">
+                    <span>GDP</span>
+                    <strong id="hero-gdp">—</strong>
+                </div>
+                <div class="hero-stat">
+                    <span>Metros</span>
+                    <strong id="hero-metros">—</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- STATES -->
+        <section class="section-card" id="states">
+            <h2>States & UTs</h2>
+            <p>Select a state to explore district-level data.</p>
+
+            <div class="state-grid" id="stateContainer">
+                <div class="loading">Loading states</div>
+            </div>
+        </section>
+
+        <!-- GEOGRAPHY -->
+        <section class="section-card" id="geography">
+            <h2>Geography</h2>
+            <div id="geo-content"></div>
+        </section>
+
+        <!-- ECONOMY -->
+        <section class="section-card" id="economy">
+            <h2>Economy</h2>
+            <div id="eco-content"></div>
+        </section>
+
+        <!-- TOURISM -->
+        <section class="section-card" id="tourism">
+            <h2>Tourism & Heritage</h2>
+            <div id="tourism-content"></div>
+        </section>
+
+        <!-- CULTURE -->
+        <section class="section-card" id="culture">
+            <h2>Culture</h2>
+            <div id="culture-content"></div>
+        </section>
+
+        <!-- POLITICS -->
+        <section class="section-card" id="politics">
+            <h2>Politics & Administration</h2>
+            <div id="politics-content"></div>
+        </section>
+
+        <!-- EDUCATION -->
+        <section class="section-card" id="education">
+            <h2>Education</h2>
+            <div id="education-content"></div>
+        </section>
+
+    </main>
+</div>
+
+<script>
+    // Extract zone name from URL: e.g., /zones/Northern%20Zone/
+    const zoneName = decodeURIComponent(window.location.pathname.split("/").filter(Boolean).pop());
+
+    fetch(`/api/zone_detailed_info?zone_name=${encodeURIComponent(zoneName)}`)
+        .then(res => res.json())
+        .then(zoneData => {
+            if (!zoneData || !zoneData.content) throw new Error("No content found for this zone");
+
+            const content = zoneData.content;
+
+            // Header
+            document.getElementById("zone-title").textContent = zoneData.zone_name;
+            document.getElementById("breadcrumb-zone").textContent = zoneData.zone_name;
+            document.getElementById("zone-tagline").textContent = "The Cultural and Political Heartland of India";
+
+            // States/UTs
+            const states = content["Basic Information"]["States/UTs included"] || [];
+            document.getElementById("stateContainer").innerHTML =
+                states.map(s => `<a href="/api_state/${encodeURIComponent(s)}/" class="state-btn"><span>${s}</span></a>`).join("");
+            
+            // Geography
+            const geo = content["Geography"] || {};
+            document.getElementById("geo-content").innerHTML = `
+                <div class="info-section">
+                    <p>${geo["Location description"] || ""}</p>
+                </div>
+                <div class="info-section">
+                    <strong>Major Rivers</strong><br>
+                    <div class="grid-list">
+                        ${(geo["Major rivers"] || []).map(r => `<div class="grid-item">${r}</div>`).join("")}
+                    </div>
+                </div>
+                <div class="info-section">
+                    <strong>Mountain Ranges</strong><br>
+                    <div class="grid-list">
+                        ${(geo["Mountain ranges"] || []).map(m => `<div class="grid-item">${m}</div>`).join("")}
+                    </div>
+                </div>
+                <div class="info-section">
+                    <strong>Climate</strong><br>
+                    <p>${geo["Climate details"] || ""}</p>
+                </div>
+            `;
+
+            // Economy
+            const eco = content["Economy"] || {};
+            document.getElementById("eco-content").innerHTML = `
+                <div class="info-section">
+                    <strong>Major Industries</strong><br>
+                    <div class="grid-list">
+                        ${(eco["Major industries"] || []).map(i => `<div class="grid-item">${i}</div>`).join("")}
+                    </div>
+                </div>
+                <div class="info-section">
+                    <strong>Important Metropolitan Areas</strong><br>
+                    <div class="grid-list">
+                        ${(eco["Important metropolitan areas"] || []).map(m => `<div class="grid-item">${m}</div>`).join("")}
+                    </div>
+                </div>
+                <div class="info-section">
+                    <p>${eco["Comments"] || ""}</p>
+                </div>
+            `;
+
+            // Tourism
+            const tourism = content["Tourism"] || {};
+            document.getElementById("tourism-content").innerHTML = `
+                <div class="info-section">
+                    <strong>Important Places</strong><br>
+                    <div class="grid-list">
+                        ${(tourism["Important places"] || []).map(p => `<div class="grid-item">${p}</div>`).join("")}
+                    </div>
+                </div>
+                <div class="info-section">
+                    <strong>UNESCO World Heritage Sites</strong><br>
+                    <div style="margin-top: 1rem;">
+                        ${(tourism["UNESCO sites"] || []).map(site => `<span class="badge badge-pink">${site}</span>`).join(" ")}
+                    </div>
+                </div>
+            `;
+
+            // Culture
+            const culture = content["Culture"] || {};
+            document.getElementById("culture-content").innerHTML = `
+                <div class="info-section">
+                    <strong>Cuisine</strong><br>
+                    <p>${culture["Cuisine"] || ""}</p>
+                </div>
+                <div class="info-section">
+                    <strong>Festivals</strong><br>
+                    <div style="margin-top: 1rem;">
+                        ${(culture["Festivals"] || []).map(f => `<span class="badge badge-orange">${f}</span>`).join(" ")}
+                    </div>
+                </div>
+                <div class="info-section">
+                    <strong>Traditional Dress</strong><br>
+                    <p>${culture["Traditional dress"] || ""}</p>
+                </div>
+            `;
+
+            // Politics
+            const politics = content["Politics / Administration"] || {};
+            document.getElementById("politics-content").innerHTML = `
+                <div class="info-section">
+                    <strong>Type of Government</strong><br>
+                    <p>${politics["Type of Government"] || ""}</p>
+                </div>
+                <div class="info-section">
+                    <strong>Major Political Parties</strong><br>
+                    <div class="grid-list">
+                        ${(politics["Major political parties"] || []).map(p => `<div class="grid-item">${p}</div>`).join("")}
+                    </div>
+                </div>
+            `;
+
+            // Education
+            const edu = content["Education"] || {};
+            document.getElementById("education-content").innerHTML = `
+                <div class="info-section">
+                    <strong>Major Universities</strong><br>
+                    <div class="grid-list">
+                        ${(edu["Major universities"] || []).map(u => `<div class="grid-item">${u}</div>`).join("")}
+                    </div>
+                </div>
+                ${edu["Literacy notes"] ? `
+                <div class="info-section">
+                    <strong>Literacy Notes</strong><br>
+                    <p>${edu["Literacy notes"]}</p>
+                </div>
+                ` : ""}
+            `;
+
+        })
+        .catch(err => {
+            console.error("Failed to load zone data:", err);
+            document.getElementById("zone-title").textContent = "Zone data unavailable";
+            document.getElementById("zone-tagline").textContent = "";
+            document.getElementById("stateContainer").innerHTML = '<p style="color: #ef4444; text-align: center;">Failed to load zone data. Please try again.</p>';
+        });
+
+    // Smooth scroll for sidebar links
+    document.querySelectorAll(".nav-link").forEach(a => {
+        a.addEventListener("click", e => {
+            e.preventDefault();
+            const target = document.querySelector(a.getAttribute("href"));
+            if (target) {
+                target.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
