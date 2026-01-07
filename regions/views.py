@@ -40,7 +40,7 @@ def state_details(request):
     try:
         state_name=request.GET.get('state_name')
         print(f"Fetching details for state: {state_name}")
-        state_doc=db.memory_items.find_one({'state_name':state_name})
+        state_doc=db.memory_items_data.find_one({'state_name':state_name})
         if state_doc:
             content=state_doc['content']
             return JsonResponse({

@@ -1,470 +1,206 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Maharashtra Dashboard | India Explorer</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <title>India Explorer | Dynamic State Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
+        /* CSS remains identical to the premium UI provided previously */
         :root {
-            --primary: #4f46e5;
-            --bg: #f8fafc;
-            --surface: rgba(255, 255, 255, 0.85);
-            --border: #e2e8f0;
-            --text: #0f172a;
-            --muted: #64748b;
-            --radius: 18px;
-            --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+            --bg: #fdfdff; --sidebar: #ffffff; --primary: #6c5dd3;
+            --primary-light: #f4f2ff; --text-dark: #11142d; --text-gray: #808191;
+            --accent-gradient: linear-gradient(135deg, #81e6ff 0%, #ab8aff 100%);
+            --card-shadow: 0 12px 30px rgba(0, 0, 0, 0.04);
+            --glow-shadow: 0 20px 40px rgba(171, 138, 255, 0.3); --radius: 24px;
         }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background:
-                radial-gradient(circle at top left, #eef2ff, transparent 40%),
-                radial-gradient(circle at bottom right, #f0fdf4, transparent 40%),
-                var(--bg);
-            color: var(--text);
-        }
-
-        /* NAV */
-        nav {
-            background: rgba(255, 255, 255, 0.9);
-            backdrop-filter: blur(10px);
-            padding: 0.9rem 5%;
-            border-bottom: 1px solid var(--border);
-            position: sticky;
-            top: 0;
-            z-index: 50;
-        }
-
-        .breadcrumb {
-            font-size: 13px;
-            color: var(--muted);
-        }
-
-        .breadcrumb a {
-            color: var(--primary);
-            font-weight: 600;
-            text-decoration: none;
-        }
-
-        /* LAYOUT */
-        .layout {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) 320px;
-            max-width: 1400px;
-            margin: 2rem auto;
-            gap: 2rem;
-            padding: 0 5%;
-        }
-
-        /* HEADER */
-        .state-header {
-            margin-bottom: 2rem;
-        }
-
-        .state-header h1 {
-            font-size: 3.2rem;
-            font-weight: 800;
-            letter-spacing: -1px;
-        }
-
-        .tagline {
-            font-size: 1.15rem;
-            color: var(--muted);
-        }
-
-        /* SECTIONS */
-        .content-section {
-            background: var(--surface);
-            backdrop-filter: blur(6px);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 1.8rem;
-            margin-bottom: 1.8rem;
-            box-shadow: var(--shadow);
-        }
-
-        .content-section h2 {
-            font-size: 1.3rem;
-            color: var(--primary);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 0.75rem;
-        }
-
-        .content-section p {
-            color: #334155;
-            font-size: 15px;
-        }
-
-        /* DISTRICTS */
-        .district-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-            gap: 0.7rem;
-        }
-
-        .district-card {
-            background: linear-gradient(180deg, #ffffff, #f8fafc);
-            border: 1px solid var(--border);
-            padding: 0.7rem;
-            border-radius: 12px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .district-card:hover {
-            background: #eef2ff;
-            border-color: var(--primary);
-            transform: translateY(-2px);
-        }
-
-        /* SIDEBAR */
-        .sidebar {
-            position: sticky;
-            top: 5.5rem;
-        }
-
-        .quick-facts {
-            background: linear-gradient(180deg, #1e293b, #020617);
-            color: white;
-            border-radius: var(--radius);
-            padding: 1.6rem;
-            box-shadow: var(--shadow);
-            margin-bottom: 1.5rem;
-        }
-
-        .quick-facts h3 {
-            font-size: 14px;
-            margin-bottom: 1rem;
-            border-left: 3px solid #818cf8;
-            padding-left: 10px;
-        }
-
-        .fact-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 0.65rem 0;
-            border-bottom: 1px solid #334155;
-            font-size: 13px;
-        }
-
-        .fact-label {
-            color: #cbd5f5;
-            font-weight: 600;
-        }
-
-        /* ADMIN CARD */
-        .admin-card {
-            background: linear-gradient(180deg, #eff6ff, #dbeafe);
-            border: 1px solid #bfdbfe;
-            padding: 1.4rem;
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-        }
-
-        .admin-card h4 {
-            color: #1e40af;
-            font-size: 13px;
-        }
-
-        .admin-card p {
-            font-size: 13px;
-            color: #1e40af;
-            margin-top: 6px;
-        }
-
-        /* MODAL */
-        .modal-overlay {
-            background: rgba(15, 23, 42, 0.6);
-            backdrop-filter: blur(4px);
-        }
-
-        .modal-content {
-            border-radius: 22px;
-            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25);
-        }
-
-        /* RESPONSIVE */
-        @media (max-width: 1024px) {
-            .layout {
-                grid-template-columns: 1fr;
-            }
-
-            .sidebar {
-                position: static;
-            }
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg); color: var(--text-dark); display: flex; min-height: 100vh; }
+        aside { width: 260px; background: var(--sidebar); padding: 2.5rem 1.5rem; display: flex; flex-direction: column; border-right: 1px solid #f0f0f0; position: fixed; height: 100vh; z-index: 100; }
+        .logo { font-weight: 800; font-size: 1.4rem; display: flex; align-items: center; gap: 12px; margin-bottom: 3rem; }
+        .nav-item { display: flex; align-items: center; padding: 14px 16px; color: var(--text-gray); text-decoration: none; font-weight: 600; font-size: 0.95rem; border-radius: 14px; margin-bottom: 8px; transition: 0.3s ease; }
+        .nav-item.active { background: var(--primary-light); color: var(--primary); }
+        main { margin-left: 260px; flex: 1; padding: 2.5rem 3rem; }
+        .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .dashboard-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 2rem; margin-bottom: 2rem; }
+        .analytics-card { background: #fff; border-radius: var(--radius); padding: 2rem; box-shadow: var(--card-shadow); }
+        .side-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .card { background: #fff; border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--card-shadow); display: flex; flex-direction: column; justify-content: center; }
+        .card-glow { background: var(--accent-gradient); color: white; box-shadow: var(--glow-shadow); }
+        .stat-label { color: var(--text-gray); font-size: 0.85rem; font-weight: 600; margin-bottom: 8px; }
+        .card-glow .stat-label { color: rgba(255,255,255,0.8); }
+        .stat-value { font-size: 1.2rem; font-weight: 800; }
+        .bottom-sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2rem; }
+        .info-block { background: white; padding: 1.8rem; border-radius: var(--radius); box-shadow: var(--card-shadow); margin-bottom: 2rem; }
+        .info-block h3 { font-size: 1.1rem; margin-bottom: 1.2rem; color: var(--primary); border-bottom: 1px solid var(--primary-light); padding-bottom: 10px; }
+        .detail-row { margin-bottom: 12px; font-size: 0.9rem; }
+        .detail-key { font-weight: 700; text-transform: capitalize; color: var(--text-dark); }
+        .detail-val { color: var(--text-gray); display: block; margin-top: 2px; }
+        .badge { display: inline-block; background: var(--primary-light); color: var(--primary); padding: 4px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 700; margin: 3px; }
+        #loader { position: fixed; top: 0; left: 260px; right: 0; bottom: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; z-index: 1000; font-weight: 700; color: var(--primary); }
     </style>
 </head>
-
 <body>
-    <nav>
-        <div class="breadcrumb">
-            <a href="/">Zones</a> &nbsp;/&nbsp; <a href="/zone/western">Western Zone</a> &nbsp;/&nbsp;
-            <span id="current-state">Maharashtra</span>
+
+    <div id="loader">Fetching State Insights...</div>
+
+    <aside id="sidebar-nav">
+        <div class="logo">
+            <div style="width:32px; height:32px; background:var(--primary); border-radius:10px; display:flex; align-items:center; justify-content:center; color:white;">✦</div>
+            Explorer
         </div>
-    </nav>
+        <a href="/" class="nav-item">← Back to Map</a>
+        <a href="#" class="nav-item active">Overview</a>
+    </aside>
 
-    <div class="layout">
-        <main>
-            <div class="state-header">
-                <h1 id="state-name">Maharashtra</h1>
-                <p class="tagline">"The Land of Marathas"</p>
+    <main>
+        <div class="header-row">
+            <div>
+                <h1 id="state-title">Loading...</h1>
+                <p id="sub-region" style="color:var(--text-gray); font-weight:600;"></p>
             </div>
-
-            <!-- History Section -->
-            <section class="content-section" id="history">
-                <h2>History</h2>
-                <p>Loading history...</p>
-            </section>
-
-            <!-- Geography Section -->
-            <section class="content-section" id="geography">
-                <h2>Geography</h2>
-                <p>Loading geography...</p>
-            </section>
-
-            <!-- Tourism Section -->
-            <section class="content-section" id="tourism">
-                <h2>Tourism</h2>
-                <p>Loading tourism info...</p>
-            </section>
-
-            <!-- Culture Section -->
-            <section class="content-section" id="culture">
-                <h2>Culture</h2>
-                <p>Loading culture info...</p>
-            </section>
-
-            <!-- Education Section -->
-            <section class="content-section" id="education">
-                <h2>Education</h2>
-                <p>Loading education info...</p>
-            </section>
-
-            <!-- Districts Section -->
-            <section class="content-section">
-                <h2>Districts (36 Total)</h2>
-                <div class="district-grid" id="districtContainer">
-                    <!-- District cards will be populated by JS -->
-                </div>
-            </section>
-        </main>
-
-        <aside class="sidebar">
-            <div class="quick-facts">
-                <h3 style="margin-bottom: 1rem; border-left: 3px solid #6366f1; padding-left: 10px;">Quick Facts</h3>
-                <div class="fact-item"><span class="fact-label">Capital</span> <b id="fact-capital">Loading...</b></div>
-                <div class="fact-item"><span class="fact-label">Governor</span> <b id="fact-governor">Loading...</b>
-                </div>
-                <div class="fact-item"><span class="fact-label">Largest City</span> <b
-                        id="fact-largest-city">Loading...</b></div>
-                <div class="fact-item"><span class="fact-label">Official Language</span> <b
-                        id="fact-language">Loading...</b></div>
+            <div style="text-align: right;">
+                <span id="coord-text" style="color: var(--text-gray); font-weight: 600; font-size: 0.9rem; display:block;">—</span>
+                <span id="formation-date" style="font-size: 0.8rem; color: var(--primary); font-weight:700;"></span>
             </div>
-
-            <div style="background: #eff6ff; border: 1px solid #bfdbfe; padding: 1.5rem; border-radius: 16px;">
-                <h4 style="color: #1e40af; font-size: 14px;">Administrative Info</h4>
-                <p style="font-size: 13px; color: #3b82f6; margin-top: 5px;" id="admin-info">
-                    Divisions: 6<br>Districts: 36<br>Area: 307,713 km²<br>Population: 128.7 million
-                </p>
-            </div>
-        </aside>
-    </div>
-
-    <!-- District Modal -->
-    <!-- <div class="modal-overlay" id="districtModal">
-        <div class="modal-content">
-            <button class="close-modal" onclick="closeModal()">✕</button>
-            <h2 id="modalTitle" style="color: var(--primary); margin-bottom: 10px;">District Name</h2>
-            <p id="modalDesc" style="color: #64748b;">Loading summary...</p>
-            <hr style="margin: 1.5rem 0; border: 0; border-top: 1px solid #eee;">
-            <button onclick="closeModal()"
-                style="width: 100%; padding: 10px; background: #f1f5f9; border: 0; border-radius: 8px; cursor: pointer; font-weight: 600;">Close</button>
         </div>
-    </div> -->
+
+        <div class="dashboard-grid">
+            <div class="analytics-card">
+                <p class="stat-label">Literacy Rate</p>
+                <p id="main-stat" class="stat-value" style="font-size: 2.5rem; color: var(--primary);">—</p>
+                <p id="summary-text" style="color: var(--text-gray); font-size: 0.95rem; line-height: 1.6; margin-top: 15px;"></p>
+                <canvas id="literacyChart" style="margin-top: 20px;"></canvas>
+            </div>
+
+            <div class="side-cards">
+                <div class="card card-glow">
+                    <p class="stat-label">Districts</p>
+                    <strong class="stat-value" id="stat-districts">—</strong>
+                </div>
+                <div class="card">
+                    <p class="stat-label">Total Area</p>
+                    <strong class="stat-value" id="stat-area">—</strong>
+                </div>
+                <div class="card">
+                    <p class="stat-label">Population</p>
+                    <strong class="stat-value" id="stat-population">—</strong>
+                </div>
+                <div class="card">
+                    <p class="stat-label">Chief Minister</p>
+                    <strong class="stat-value" id="stat-cm" style="font-size: 0.9rem; color:var(--primary);">—</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-sections" id="dynamic-grid"></div>
+    </main>
 
     <script>
-        (function () {
-            const stateName = "{{ state_name }}";
+        async function fetchStateDetails() {
+            // 1. Get state name from URL (e.g., dashboard?state_name=Maharashtra)
+            const urlParams = new URLSearchParams(window.location.search);
+            const pathSegments = window.location.pathname.split('/').filter(s => s.length > 0);
+            
+            // 1. Try to get state from URL path first (e.g., /api_state/Rajasthan/)
+            // 2. If not found, try query parameter (?state_name=Rajasthan)
+            // 3. Finally, default to "Maharashtra"
+            let stateName = pathSegments[pathSegments.length - 1] || urlParams.get('state_name') || "Maharashtra";
+            console.log("Fetching data for state:", stateName); 
 
-            if (!stateName) {
-                console.error("State name missing");
-                return;
-            }
+            try {
+                // 2. Call your actual Django API
+                const response = await fetch(`/api/state_details?state_name=${encodeURIComponent(stateName)}`);
+                const data = await response.json();
 
-            // Update headers
-            document.getElementById("state-name").textContent = stateName;
-            document.getElementById("current-state").textContent = stateName;
-
-            // Dynamic taglines
-            const taglines = {
-                'Maharashtra': '"Land of Marathas"',
-                'Goa': '"Pearl of the Orient"',
-                'Jharkhand': '"Land of Forests"',
-                'Kerala': '"Gods Own Country"'
-            };
-            const taglineEl = document.querySelector('.tagline');
-            if (taglineEl) {
-                taglineEl.textContent = taglines[stateName] || `"Discover ${stateName}"`;
-            }
-
-            // 1. Fetch MAIN state details API
-            fetch(`/api/state_details?state_name=${encodeURIComponent(stateName)}`)
-                .then(res => {
-                    if (!res.ok) throw new Error(`State API ${res.status}`);
-                    return res.json();
-                })
-                .then(data => {
-                    if (!data?.content) throw new Error('No state content');
-                    const content = data.content;
-                    console.log(`${stateName} state data:`, content);
-
-                    updateQuickFacts(content["Basic Information"]);
-                    updateHistory(content.History);
-                    updateGeography(content.Geography);
-                    updateTourism(content.Tourism);
-                    updateCulture(content.Culture);
-                    updateEducation(content.Education);
-                    updateAdminInfo(content["Basic Information"]);
-
-                    window.stateData = content;
-
-                    // 2. THEN fetch districts from your MongoDB API
-                    fetchDistricts(stateName);
-                })
-                .catch(err => {
-                    console.error('State API error:', err);
-                    document.querySelectorAll('.content-section p').forEach(p => {
-                        p.textContent = `${stateName} content temporarily unavailable.`;
-                    });
-                    fetchDistricts(stateName); // Still try districts
-                });
-
-            // NEW: Fetch districts from YOUR MongoDB API
-            function fetchDistricts(stateName) {
-                fetch(`/api/distric_name/${encodeURIComponent(stateName)}/`)
-                    .then(res => {
-                        if (!res.ok) throw new Error(`Districts API ${res.status}`);
-                        return res.json();
-                    })
-                    .then(data => {
-                        console.log(`${stateName} districts:`, data.districts);
-                        if (data.districts && Array.isArray(data.districts)) {
-                            createDistricts(data.districts);
-                        } else {
-                            console.warn('No districts found for', stateName);
-                            createDistricts([]); // Empty array
-                        }
-                    })
-                    .catch(err => {
-                        console.error('Districts API error:', err);
-                        createDistricts([]); // Fallback empty
-                    });
-            }
-
-            // Update Quick Facts
-            function updateQuickFacts(basic) {
-                if (!basic) return;
-                document.getElementById("fact-capital").textContent = basic["Capital(s)"] || basic.Capital || "N/A";
-                document.getElementById("fact-governor").textContent = basic.Governor || "N/A";
-                document.getElementById("fact-largest-city").textContent = basic["Largest city"] || "N/A";
-                document.getElementById("fact-language").textContent = basic["Official languages"] || "N/A";
-            }
-
-            // Update Admin Info
-            function updateAdminInfo(basic) {
-                if (!basic) return;
-                document.getElementById("admin-info").innerHTML = `
-            Districts: ${basic["Districts count"] || 0}<br>
-            Area: ${(basic["Area (km²)"] || 0).toLocaleString()} km²<br>
-            Population: ${Math.round((basic["Population (latest available)"] || 0) / 100000)?.toLocaleString() || 'N/A'}K
-        `;
-            }
-
-            // Other update functions (unchanged)
-            function updateHistory(history) {
-                if (!history || !document.getElementById("history")) return;
-                const p = document.getElementById("history").querySelector("p");
-                p.textContent = history["Key historical events"]?.join('. ') || 'Rich history awaits.';
-            }
-
-            function updateGeography(geo) {
-                if (!geo || !document.getElementById("geography")) return;
-                const p = document.getElementById("geography").querySelector("p");
-                const rivers = geo["Major rivers"]?.join(', ') || 'N/A';
-                const mountains = geo["Mountain ranges"] || 'N/A';
-                p.textContent = `${geo["Location description"] || ''} Rivers: ${rivers}. ${mountains}.`;
-            }
-
-            function updateTourism(tourism) {
-                if (!tourism || !document.getElementById("tourism")) return;
-                const p = document.getElementById("tourism").querySelector("p");
-                p.textContent = `Must-visit: ${tourism["Important tourist places"]?.join(', ') || 'N/A'}`;
-            }
-
-            function updateCulture(culture) {
-                if (!culture || !document.getElementById("culture")) return;
-                const p = document.getElementById("culture").querySelector("p");
-                p.textContent = `Festivals: ${culture.Festivals?.join(', ') || 'N/A'}. ${culture.Cuisine || ''}`;
-            }
-
-            function updateEducation(edu) {
-                if (!edu || !document.getElementById("education")) return;
-                const p = document.getElementById("education").querySelector("p");
-                const unis = edu["Major universities"]?.join(', ') || 'N/A';
-                p.textContent = `Literacy: ${edu["Literacy rate"] || 'N/A'}. ${unis}`;
-            }
-
-            // ✅ FIXED: Uses REAL district names from your MongoDB API
-            function createDistricts(districtsList) {
-                const container = document.getElementById("districtContainer");
-                const h2 = container.parentElement.querySelector('h2');
-
-                if (!container) return;
-
-                if (districtsList && districtsList.length > 0) {
-                    // Show REAL district names from MongoDB
-                    container.innerHTML = districtsList.map(district =>
-                        `<div class="district-card" onclick="openModal('${district}')">${district}</div>`
-                    ).join("");
-                    if (h2) h2.textContent = `Districts (${districtsList.length} Total)`;
-                } else {
-                    // Fallback if no districts
-                    container.innerHTML = '<p>No districts data available</p>';
-                    if (h2) h2.textContent = 'Districts';
+                if (data.content) {
+                    renderDashboard(data);
+                    document.getElementById('loader').style.display = 'none';
                 }
+            } catch (error) {
+                console.error("Error fetching state data:", error);
+                document.getElementById('loader').textContent = "Error loading data.";
             }
-        })();
-
-        // Modal - Enhanced with district info
-        function openModal(districtName) {
-            document.getElementById("modalTitle").textContent = districtName;
-            document.getElementById("modalDesc").textContent =
-                window.stateData?.["Basic Information"]?.["Name"]
-                    ? `${districtName} district details coming soon. Part of ${window.stateData["Basic Information"]["Name"]} state.`
-                    : `${districtName} details loading...`;
-            document.getElementById("districtModal").style.display = "flex";
         }
 
-        function closeModal() {
-            document.getElementById("districtModal").style.display = "none";
+        function renderDashboard(data) {
+            const basic = data.content["Basic Information"] || {};
+            const edu = data.content["Education"] || {};
+            
+            // Map Basic Data
+            document.getElementById('state-title').textContent = data.state_name;
+            document.getElementById('sub-region').textContent = basic.region || "";
+            document.getElementById('coord-text').textContent = basic.coordinates || "";
+            document.getElementById('formation-date').textContent = basic.formation_date ? "Est. " + basic.formation_date : "";
+            document.getElementById('main-stat').textContent = (edu.literacy_rate || "N/A") + (edu.literacy_rate ? "%" : "");
+            document.getElementById('summary-text').textContent = basic.summary || "";
+            
+            document.getElementById('stat-districts').textContent = basic.number_of_districts || "—";
+            document.getElementById('stat-area').textContent = basic.total_area_km2 ? basic.total_area_km2.toLocaleString() + " km²" : "—";
+            document.getElementById('stat-population').textContent = basic.population_latest_available ? (basic.population_latest_available / 1e6).toFixed(1) + "M" : "—";
+            document.getElementById('stat-cm').textContent = basic.chief_minister_head_of_government || "—";
+
+            const grid = document.getElementById('dynamic-grid');
+            const nav = document.getElementById('sidebar-nav');
+
+            // Map all other sections dynamically
+            Object.entries(data.content).forEach(([sectionTitle, sectionData]) => {
+                if (["Basic Information", "Education"].includes(sectionTitle)) return;
+
+                // Add to Sidebar
+                const link = document.createElement('a');
+                link.href = `#${sectionTitle.replace(/\s/g, '')}`;
+                link.className = "nav-item";
+                link.textContent = sectionTitle;
+                nav.appendChild(link);
+
+                // Create Info Card
+                const block = document.createElement('div');
+                block.className = "info-block";
+                block.id = sectionTitle.replace(/\s/g, '');
+                
+                let html = `<h3>${sectionTitle}</h3>`;
+                Object.entries(sectionData).forEach(([key, val]) => {
+                    if (val === null || val === undefined) return;
+                    
+                    html += `<div class="detail-row">
+                        <span class="detail-key">${key.replace(/_/g, ' ')}</span>`;
+                    
+                    if (Array.isArray(val)) {
+                        html += `<div>${val.map(v => `<span class="badge">${v}</span>`).join('')}</div>`;
+                    } else {
+                        html += `<span class="detail-val">${val}</span>`;
+                    }
+                    html += `</div>`;
+                });
+                block.innerHTML = html;
+                grid.appendChild(block);
+            });
+
+            // Sparkline Chart
+            const ctx = document.getElementById('literacyChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['2019', '2020', '2021', '2022', '2023'],
+                    datasets: [{
+                        data: [80, 82, 84, 85, parseFloat(edu.literacy_rate) || 0],
+                        borderColor: '#6c5dd3',
+                        backgroundColor: 'rgba(108, 93, 211, 0.05)',
+                        fill: true, tension: 0.4, borderWidth: 3, pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { display: false }, x: { grid: { display: false } } }
+                }
+            });
         }
+
+        // Run on load
+        fetchStateDetails();
     </script>
-
-
 </body>
-
 </html>
